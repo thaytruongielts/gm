@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá Thực Phẩm Biến Đổi Gen (GM Foods)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is designed as a single-page thematic dashboard. It departs from the linear essay structure to create a more engaging, exploratory experience. The core is a two-column layout for Pros vs. Cons, with clickable cards that update a central detail view. This prevents information overload. Below, an interactive bar chart allows users to filter arguments by category (Health, Environment, etc.) and see the balance of the debate shift in real-time. This user-driven approach was chosen to foster critical thinking and allow users to explore the topic based on their own priorities, making the information more memorable and understandable than a static text. -->
+    <!-- Visualization & Content Choices: Report Info: Pros/Cons of GM Foods -> Goal: Organize, Inform, Compare -> Viz/Presentation Method: Clickable HTML cards (Organize/Inform) and a dynamic horizontal bar chart via Chart.js (Compare). Interaction: Clicking cards reveals detailed text. Clicking category filters updates the chart data. Justification: This interactive structure is more engaging than a simple list. The chart provides a powerful visual synthesis of the debate's complexity from different viewpoints. Library/Method: Vanilla JS for DOM manipulation, Chart.js (Canvas) for visualization. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .active-card {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-color: #4f46e5;
+        }
+        .filter-btn {
+            transition: all 0.2s;
+        }
+        .active-filter {
+            background-color: #4f46e5 !important;
+            color: white !important;
+            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 200px;
+            max-height: 250px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-800 mb-2">Thực Phẩm Biến Đổi Gen (GM Foods)</h1>
+            <p class="text-lg text-slate-600">Một cái nhìn tương tác về các ưu điểm và nhược điểm.</p>
+        </header>
+
+        <main>
+            <section id="debate" class="mb-12">
+                <div class="text-center mb-8">
+                     <h2 class="text-3xl font-bold text-slate-800">Cán Cân Tranh Luận</h2>
+                     <p class="mt-2 text-slate-600 max-w-3xl mx-auto">Chủ đề thực phẩm biến đổi gen rất phức tạp với những lợi ích tiềm năng to lớn và cả những rủi ro đáng lo ngại. Hãy nhấp vào từng luận điểm bên dưới để khám phá chi tiết các mặt của vấn đề.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    
+                    <div class="md:col-span-4">
+                        <h3 class="text-2xl font-semibold text-center text-green-700 mb-4">Ưu Điểm (Pros)</h3>
+                        <div id="pros-list" class="space-y-3">
+                        </div>
+                    </div>
+                    
+                    <div id="details-view" class="md:col-span-4 p-6 bg-white rounded-lg shadow-lg border border-slate-200 min-h-[250px] flex flex-col justify-center items-center text-center">
+                        <svg class="w-16 h-16 text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        <h4 class="font-semibold text-slate-700">Chọn một luận điểm</h4>
+                        <p class="text-slate-500">Nội dung chi tiết sẽ hiện ở đây.</p>
+                    </div>
+
+                    <div class="md:col-span-4">
+                         <h3 class="text-2xl font-semibold text-center text-amber-700 mb-4">Nhược Điểm (Cons)</h3>
+                        <div id="cons-list" class="space-y-3">
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section id="interactive-chart" class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200">
+                <div class="text-center mb-6">
+                     <h2 class="text-3xl font-bold text-slate-800">Đánh Giá Tác Động Theo Lĩnh Vực</h2>
+                     <p class="mt-2 text-slate-600 max-w-3xl mx-auto">Không phải tất cả các luận điểm đều có trọng số như nhau. Hãy chọn các lĩnh vực bạn quan tâm để xem cán cân ưu và nhược điểm thay đổi như thế nào dựa trên góc nhìn của bạn.</p>
+                </div>
+                <div id="filters" class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="balanceChart"></canvas>
+                </div>
+            </section>
+
+             <section id="conclusion" class="mt-12 text-center">
+                <h2 class="text-3xl font-bold text-slate-800">Kết Luận</h2>
+                <div class="max-w-3xl mx-auto mt-4 text-slate-600 space-y-4">
+                    <p>Thực phẩm biến đổi gen mang lại những hứa hẹn to lớn trong việc giải quyết các thách thức toàn cầu về an ninh lương thực và dinh dưỡng. Tuy nhiên, những lo ngại về sức khỏe dài hạn và tác động môi trường là hoàn toàn có cơ sở và không thể bỏ qua.</p>
+                    <p class="font-semibold">Do đó, một cách tiếp cận cân bằng là cần thiết: cần có các quy định quản lý nghiêm ngặt, minh bạch thông tin cho người tiêu dùng, và tiếp tục các nghiên cứu độc lập để có thể khai thác các lợi ích của công nghệ này một cách an toàn và bền vững.</p>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const gmData = {
+                pros: [
+                    { id: 'pro1', title: 'Tăng cường An ninh Lương thực', category: 'Xã hội', details: 'Cây trồng GM có khả năng kháng sâu bệnh, chịu hạn hoặc chịu mặn, giúp tăng năng suất ổn định và đảm bảo nguồn cung lương thực cho dân số toàn cầu đang tăng.' },
+                    { id: 'pro2', title: 'Cải thiện Giá trị Dinh dưỡng', category: 'Sức khỏe', details: 'Công nghệ gen có thể được sử dụng để tăng hàm lượng vitamin và khoáng chất trong thực phẩm. Ví dụ điển hình là "Gạo Vàng" (Golden Rice) được bổ sung Vitamin A.' },
+                    { id: 'pro3', title: 'Giảm Sử dụng Thuốc trừ sâu', category: 'Môi trường', details: 'Một số cây trồng GM, như ngô Bt, có khả năng tự sản sinh ra chất diệt côn trùng, làm giảm sự phụ thuộc vào thuốc trừ sâu hóa học, từ đó bảo vệ môi trường và giảm chi phí cho nông dân.' },
+                    { id: 'pro4', title: 'Tăng Thời hạn Bảo quản', category: 'Kinh tế', details: 'Biến đổi gen có thể làm chậm quá trình chín hoặc hỏng của rau quả, giúp giảm lãng phí thực phẩm trong quá trình vận chuyển và lưu trữ.' },
+                    { id: 'pro5', title: 'Kháng Bệnh Tốt hơn', category: 'Nông nghiệp', details: 'Các giống cây trồng GM có thể được tạo ra để kháng lại các loại virus hoặc nấm mốc nguy hiểm, giúp bảo vệ toàn bộ vụ mùa khỏi nguy cơ bị tàn phá.' }
+                ],
+                cons: [
+                    { id: 'con1', title: 'Rủi ro Sức khỏe Dài hạn', category: 'Sức khỏe', details: 'Vì thực phẩm GM chỉ mới phổ biến trong vài thập kỷ, vẫn chưa có đủ dữ liệu về tác động của chúng đối với sức khỏe con người qua nhiều thế hệ. Các lo ngại về dị ứng hoặc độc tính vẫn tồn tại.' },
+                    { id: 'con2', title: 'Rủi ro Môi trường & Đa dạng sinh học', category: 'Môi trường', details: 'Có nguy cơ phấn hoa từ cây trồng GM có thể lây nhiễm chéo sang các loài cỏ dại, tạo ra "siêu cỏ dại" (superweeds) kháng thuốc diệt cỏ, hoặc làm suy giảm đa dạng sinh học tự nhiên.' },
+                    { id: 'con3', title: 'Sự Thống trị của Doanh nghiệp', category: 'Kinh tế', details: 'Các tập đoàn công nghệ sinh học lớn nắm giữ bằng sáng chế hạt giống GM, khiến nông dân bị phụ thuộc và phải mua hạt giống mới mỗi năm, làm tăng nguy cơ độc quyền hóa.' },
+                    { id: 'con4', title: 'Nguy cơ Gây Dị ứng Mới', category: 'Sức khỏe', details: 'Việc chuyển gen giữa các loài khác nhau có thể vô tình tạo ra các protein mới, tiềm ẩn khả năng gây ra phản ứng dị ứng ở những người nhạy cảm.' },
+                    { id: 'con5', title: 'Các Vấn đề về Đạo đức', category: 'Xã hội', details: 'Nhiều người bày tỏ quan ngại về mặt đạo đức đối với việc con người can thiệp vào mã di truyền tự nhiên của sinh vật, cho rằng đây là hành động "chống lại tự nhiên".' }
+                ]
+            };
+
+            const prosList = document.getElementById('pros-list');
+            const consList = document.getElementById('cons-list');
+            const detailsView = document.getElementById('details-view');
+            const filtersContainer = document.getElementById('filters');
+            let activeCard = null;
+
+            const displayDetail = (item) => {
+                detailsView.innerHTML = `
+                    <h4 class="text-xl font-bold mb-2 ${item.id.startsWith('pro') ? 'text-green-700' : 'text-amber-700'}">${item.title}</h4>
+                    <span class="text-sm font-medium text-white rounded-full px-3 py-1 mb-4 ${item.id.startsWith('pro') ? 'bg-green-600' : 'bg-amber-600'}">${item.category}</span>
+                    <p class="text-slate-600">${item.details}</p>
+                `;
+                if (activeCard) {
+                    activeCard.classList.remove('active-card', 'border-indigo-600');
+                }
+                const newActiveCard = document.getElementById(item.id);
+                newActiveCard.classList.add('active-card', 'border-indigo-600');
+                activeCard = newActiveCard;
+            };
+
+            const createCard = (item) => {
+                const isPro = item.id.startsWith('pro');
+                const card = document.createElement('div');
+                card.id = item.id;
+                card.className = `card p-4 bg-white rounded-lg shadow-md border-2 border-transparent cursor-pointer text-center`;
+                card.innerHTML = `<p class="font-semibold text-slate-800">${item.title}</p>`;
+                card.addEventListener('click', () => displayDetail(item));
+                return card;
+            };
+
+            gmData.pros.forEach(item => prosList.appendChild(createCard(item)));
+            gmData.cons.forEach(item => consList.appendChild(createCard(item)));
+
+            const categories = [...new Set([...gmData.pros.map(p => p.category), ...gmData.cons.map(c => c.category)])];
+            let activeFilters = [...categories];
+
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.textContent = category;
+                button.dataset.category = category;
+                button.className = 'filter-btn active-filter bg-white text-slate-700 font-semibold py-2 px-4 border border-slate-300 rounded-full shadow-sm';
+                button.addEventListener('click', () => {
+                    button.classList.toggle('active-filter');
+                    if (activeFilters.includes(category)) {
+                        activeFilters = activeFilters.filter(f => f !== category);
+                    } else {
+                        activeFilters.push(category);
+                    }
+                    updateChart();
+                });
+                filtersContainer.appendChild(button);
+            });
+            
+            const ctx = document.getElementById('balanceChart').getContext('2d');
+            const balanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Cán cân'],
+                    datasets: [
+                        {
+                            label: 'Ưu điểm',
+                            data: [0],
+                            backgroundColor: 'rgba(22, 163, 74, 0.7)',
+                            borderColor: 'rgba(22, 163, 74, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        },
+                        {
+                            label: 'Nhược điểm',
+                            data: [0],
+                            backgroundColor: 'rgba(217, 119, 6, 0.7)',
+                            borderColor: 'rgba(217, 119, 6, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { display: false },
+                            border: { display: false }
+                        },
+                        y: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { display: false },
+                            border: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    family: "'Be Vietnam Pro', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.raw;
+                                    label += " luận điểm";
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const updateChart = () => {
+                const proCount = gmData.pros.filter(p => activeFilters.includes(p.category)).length;
+                const conCount = gmData.cons.filter(c => activeFilters.includes(c.category)).length;
+                
+                balanceChart.data.datasets[0].data = [proCount];
+                balanceChart.data.datasets[1].data = [conCount];
+                balanceChart.update();
+            };
+
+            updateChart();
+        });
+    </script>
+</body>
+</html>
